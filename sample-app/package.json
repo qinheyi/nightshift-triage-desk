@@ -1,0 +1,10 @@
+{
+  "name": "cartly-sample",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A tiny shopping-cart library used as the sample repository for the Night Shift issue triage desk.",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  }
+}

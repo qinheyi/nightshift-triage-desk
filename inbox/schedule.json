@@ -1,0 +1,17 @@
+{
+  "_comment": "Simulated overnight intake. Each issue becomes visible to the agents at start + offsetMinutes. The feeder only writes files; the agents decide everything else.",
+  "issues": [
+    { "offsetMinutes": 0,   "id": 1,  "title": "Discount over 100% makes the total negative", "body": "Steps: call applyDiscount(50, 150). Expected 0, got -25. A discount should never push the price below zero. See src/cart.js.", "author": "sam-shop" },
+    { "offsetMinutes": 5,   "id": 2,  "title": "Add support for gift cards", "body": "It would be great if a cart could accept a gift card code that subtracts a fixed amount from the total.", "author": "lena" },
+    { "offsetMinutes": 25,  "id": 3,  "title": "Typo in README: 'shopping-cart helper' should mention inventory", "body": "The README says Cartly is a shopping-cart helper, but it also has inventory helpers. Minor docs fix.", "author": "docs-dan" },
+    { "offsetMinutes": 50,  "id": 4,  "title": "How do I format a price in euros?", "body": "formatPrice always prints a dollar sign. Is there a way to use EUR? Question, not sure if this is supported.", "author": "pierre" },
+    { "offsetMinutes": 80,  "id": 5,  "title": "Negative total when discount percentage is above 100", "body": "If I pass percent=120 to applyDiscount, the returned amount is negative. Duplicate of the earlier discount bug I think.", "author": "kai" },
+    { "offsetMinutes": 110, "id": 6,  "title": "reserve() allows stock to go negative", "body": "Calling reserve({ mug: 1 }, [{ sku: 'mug', quantity: 3 }]) returns { mug: -2 }. Reserving more than available should throw an error instead.", "author": "warehouse-wendy" },
+    { "offsetMinutes": 150, "id": 7,  "title": "Crash when items is undefined", "body": "subtotal() throws 'Cannot read properties of undefined (reading reduce)' when called with no argument. It should treat missing items as an empty cart.", "author": "sam-shop" },
+    { "offsetMinutes": 190, "id": 8,  "title": "Document the inventory functions", "body": "docs/api.md documents cart functions but not isInStock or reserve from src/inventory.js.", "author": "docs-dan" },
+    { "offsetMinutes": 230, "id": 9,  "title": "formatPrice rounds badly for 1.005", "body": "formatPrice(1.005) returns $1.00 but I expected $1.01. Floating point?", "author": "lena" },
+    { "offsetMinutes": 270, "id": 10, "title": "Feature request: bulk discount tiers", "body": "Could total() support tiered discounts, e.g. 5% over $50 and 10% over $100?", "author": "kai" },
+    { "offsetMinutes": 320, "id": 11, "title": "Stock goes below zero after reservation", "body": "reserve subtracts even when there is not enough stock, leaving negative numbers. Same problem as the earlier reservation issue.", "author": "warehouse-wendy" },
+    { "offsetMinutes": 360, "id": 12, "title": "Question: does total() include tax?", "body": "I can't find anything about sales tax in the docs. Is tax supported?", "author": "pierre" }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "name": "nightshift-triage-desk",
+  "version": "1.0.0",
+  "description": "Night Shift hackathon: an Omega agent crew that triages incoming issues overnight and hands simple bug fixes to Tirion.",
+  "scripts": {
+    "shift": "node src/shift.mjs",
+    "report": "node scripts/report.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@future-agi/omega-core": "^1.4.2"
+  }
+}
