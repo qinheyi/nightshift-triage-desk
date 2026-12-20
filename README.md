@@ -2,62 +2,99 @@
 
 Entry for the [Night Shift Hackathon](https://www.wemakedevs.org/hackathons/nightshift) (WeMakeDevs × Sonar × Future AGI).
 
-A small crew of agents works the night shift on a sample repository (`sample-app/`, a tiny shopping-cart library called Cartly).
-New issues arrive overnight from a simulated intake. The crew triages each one, spots duplicates, and hands small,
-well-specified bug fixes to **Tirion**, Sonar's coding agent. In the morning it leaves a report.
+An autonomous overnight agent crew built on **Omega** (`@future-agi/omega-core`) and **Tirion** (Sonar's coding agent) that triages incoming GitHub-style issues for a sample JavaScript library (`sample-app/`, Cartly), spots duplicates, drafts isolated bug-fix branches with passing unit tests, survives hard process kills via step-level checkpoints, and leaves a morning report for human review.
 
-## What the agents do
+## Architecture
 
-| Step | Who | What happens |
-|---|---|---|
-| intake | simulated feeder (`src/intake.mjs`) | Writes scheduled issue files into `inbox/incoming/` at their offset from the shift start. It never labels or fixes anything. |
-| triage | Omega agent on MiniMax (`minimax-cn:MiniMax-M3`) | Reads the issue, the repository overview and the list of already triaged issues. Returns JSON: type, priority, labels, duplicateOf, simpleFix, reason. |
-| fix | fix router → **Tirion** (`tirion --prompt`, headless) | Only for simple, non-duplicate bugs. Tirion works in a separate git worktree on branch `nightshift/fix-issue-N`, then the tests run and the result is committed to that branch. Nothing is merged into `main`. |
-| record | recorder | Writes the decision to `state/ledger.json` and logs it. |
+```
+inbox/schedule.json
+        │
+        ▼ (simulated overnight intake: src/intake.mjs)
+inbox/incoming/issue-NNN.json
+        │
+        ▼ (Omega workflow per issue: src/triage.mjs)
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │ 1. triage   — Omega Agent (minimax-cn:MiniMax-M3)                   │
+  │               Classifies type, priority, labels, duplicateOf,       │
+  │               simpleFix, reason.                                    │
+  │               ──► checkpoint saved (superstep 1, next [fix])        │
+  │                                                                     │
+  │ 2. fix      — Fix Router -> Headless Tirion CLI (tirion --prompt)   │
+  │               Only for simple, non-duplicate bugs. Runs in an       │
+  │               isolated git worktree on branch nightshift/fix-issue-N│
+  │               and runs `npm test`. Never merges into `main`.        │
+  │               ──► checkpoint saved (superstep 2, next [record])     │
+  │                                                                     │
+  │ 3. record   — Recorder -> state/ledger.json (atomic write)          │
+  │               ──► checkpoint saved (superstep 4, phase finished)    │
+  └─────────────────────────────────────────────────────────────────────┘
+        │
+        ▼ (end of shift: src/shift.mjs / scripts/report.mjs)
+runs/morning-report.md + runs/night-shift.log
+```
 
-The per-issue flow is one **Omega workflow** (`triage → fix → record`). Omega saves a checkpoint after every step to
-`state/checkpoints/`. If the process is killed in the middle of an issue, the next start resumes from the last saved
-step instead of triaging the issue again (the pull-the-plug test).
+Every step appends a UTC-timestamped line to `runs/night-shift.log`, writes JSON state atomically (`.tmp-<pid>` + `rename`), and logs a heartbeat every 10 minutes.
 
-Every step appends a timestamped line to `runs/night-shift.log`. A heartbeat is logged every 10 minutes.
+## Verified Evidence
+
+### 1. Real 8h39m Unattended Overnight Run (Dec 17, 2026)
+
+Artifacts preserved in [`evidence/2026-12-17-unattended-run/`](evidence/2026-12-17-unattended-run/):
+
+- **Duration**: `2026-12-17T00:51:01Z` → `2026-12-17T09:30:36Z` (8h 39m unattended, 0 crashes/restarts)
+- **Issues triaged**: **10 / 10** (`bug: 5`, `feature: 2`, `docs: 2`, `question: 1`)
+- **Duplicate detection**: Spotted `#5 -> #1` (same >100% discount bug) and skipped redundant Tirion work
+- **Tirion draft fixes**: **4 / 4 passing `node --test`** on isolated branches:
+  - `nightshift/fix-issue-1` — Clamp `applyDiscount()` above 100% to 0 (`src/cart.js`, `test/cart.test.js`, 66s)
+  - `nightshift/fix-issue-6` — Reject negative / over-stock `reserve()` with `RangeError` (`src/inventory.js`, `test/cart.test.js`, 78s)
+  - `nightshift/fix-issue-7` — Default `subtotal(items = [])` to handle `undefined` (`src/cart.js`, `test/cart.test.js`, 119s)
+  - `nightshift/fix-issue-9` — Decimal half-away-from-zero `formatPrice(1.005)` → `"$1.01"` (`src/cart.js`, `test/cart.test.js`, 7210s)
+- **Files**: [`night-shift.log`](evidence/2026-12-17-unattended-run/night-shift.log), [`morning-report.md`](evidence/2026-12-17-unattended-run/morning-report.md), and raw headless Tirion JSON transcripts in [`tirion/`](evidence/2026-12-17-unattended-run/tirion/).
+
+### 2. Real Pull-the-Plug Test (SIGKILL Mid-Job Recovery, Dec 20, 2026)
+
+Artifact preserved in [`evidence/2026-12-20-pull-the-plug/pull-the-plug.log`](evidence/2026-12-20-pull-the-plug/pull-the-plug.log):
+
+1. **Session 1** started at `00:33:59.008Z`, triaged issue #1, saved Omega superstep 1 checkpoint (`00:34:02.611Z`, `next [fix]`), and started Tirion (`00:34:02.614Z`).
+2. **Hard kill**: `kill -9` (SIGKILL) terminated the entire process group mid-job at `00:34:02.893Z`.
+3. **Session 2** restarted 3 seconds later with the exact same command (`00:34:07.281Z`), detected saved state, **resumed directly from the Omega checkpoint (`next [fix]`) without re-running `triage-agent`**, completed Tirion's draft fix with `tests-pass` in 21s, and recorded `issue #1 done` at `00:34:28.211Z`.
 
 ## Requirements
 
 - Node.js 22.18 or later
-- [Tirion CLI](https://www.tirioncode.com/docs/) on `PATH`, configured with a model provider
+- [Tirion CLI](https://www.tirioncode.com/docs/) on `PATH` (tested with `tirion 0.5.0`)
 - A MiniMax API key in `MINIMAX_API_KEY` (see `.env.example`)
 - Omega library: `@future-agi/omega-core` (installed with `npm install`)
 
-## Run
+## Reproduction
 
 ```bash
+# 1. Install dependencies & verify sample-app baseline tests
 npm install
-export MINIMAX_API_KEY=...            # never commit this
-export MINIMAX_BASE_URL=https://api.minimaxi.com/v1   # only for a China-site MiniMax key
+cd sample-app && node --test && cd ..
+
+# 2. Run the night shift (set your own API key; never commit it)
+export MINIMAX_API_KEY=...
+export MINIMAX_BASE_URL=https://api.minimaxi.com/v1   # for China-site MiniMax keys
 node src/shift.mjs --hours 6.5 --poll 60
 ```
 
-To keep it running unattended, start it with `nohup` or `setsid`. If it stops, start the same command again:
-it keeps the original shift start, skips issues already marked done, and resumes an unfinished issue from its checkpoint.
+To reproduce the **pull-the-plug test**:
+1. Run `node src/shift.mjs --hours 0.2 --poll 2`.
+2. Wait until `runs/night-shift.log` shows `checkpoint saved (superstep 1, phase after_superstep, next [fix])` and `handing to Tirion`, then send `kill -9` to the process group.
+3. Restart the exact same command. Omega resumes issue #1 at `next [fix]` without re-triaging.
 
-Options: `--hours` planned shift length (default 6.5), `--poll` seconds between polls (default 60).
+To generate the morning report on demand:
+```bash
+npm run report
+```
 
-At the end of the shift the morning report is written to `runs/morning-report.md`. You can also write it earlier with `npm run report`.
+## SonarQube Cloud
 
-## Output
+`sonar-project.properties` is configured for `qinheyi_nightshift-triage-desk` (organization `qinheyi`, sources `src,scripts,sample-app/src`, tests `sample-app/test`). Draft branches remain unmerged until reviewed and passed through the SonarQube Cloud quality gate.
 
-- `runs/night-shift.log`: timestamped log of every step
-- `runs/morning-report.md`: morning report
-- `runs/tirion/issue-N.json`: Tirion's headless result for each drafted fix
-- `state/ledger.json`: triage decisions and fix results
-- `state/checkpoints/`: Omega checkpoints per issue
-- `sample-app` branches `nightshift/fix-issue-N`: Tirion's draft fixes
+## Built With
 
-## Status
-
-First working version. SonarQube Cloud is not connected yet, so the quality gate is not part of the flow yet and no
-draft fix is merged. The 6-hour unattended run log will be added from a real run.
-
-## Other tools
-
-Tirion (coding agent, draft fixes), Omega (`@future-agi/omega-core`, workflow, checkpoints and agents), MiniMax (model).
+- **Tirion** — Sonar's headless coding agent for isolated draft bug fixes
+- **Omega** (`@future-agi/omega-core`) — multi-step agent workflow engine & step-level checkpointing
+- **MiniMax** (`MiniMax-M3`) — triage classification & coding model

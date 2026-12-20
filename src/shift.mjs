@@ -2,7 +2,8 @@
 // and at the end of the shift writes the morning report. Runs unattended.
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { ROOT, RUNS, STATE, ensureDirs, log, nowIso, readJson, writeJsonAtomic, sleep } from "./util.mjs";
+import { pathToFileURL } from "node:url";
+import { RUNS, STATE, ensureDirs, log, nowIso, writeJsonAtomic, sleep } from "./util.mjs";
 import { loadLedger } from "./ledger.mjs";
 import { pendingIssues, releaseDueIssues, shiftInfo } from "./intake.mjs";
 import { processIssue, ensureSampleGit, MODEL_SPEC } from "./triage.mjs";
@@ -12,6 +13,14 @@ const SHIFT = join(STATE, "shift.json");
 function arg(name, fallback) {
   const i = process.argv.indexOf(`--${name}`);
   return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : fallback;
+}
+
+function doneIssueIds(ledger) {
+  return new Set(
+    Object.entries(ledger.issues)
+      .filter(([, v]) => v.status === "done")
+      .map(([k]) => k)
+  );
 }
 
 export function morningReport() {
@@ -67,9 +76,7 @@ async function main() {
   let lastBeat = 0;
   while (Date.now() < endAt) {
     releaseDueIssues();
-    const led = loadLedger();
-    const doneIds = new Set(Object.entries(led.issues).filter(([, v]) => v.status === "done").map(([k]) => k));
-    const pending = pendingIssues(doneIds);
+    const pending = pendingIssues(doneIssueIds(loadLedger()));
     for (const issue of pending) {
       try {
         await processIssue(issue);
@@ -78,9 +85,8 @@ async function main() {
       }
     }
     if (Date.now() - lastBeat >= 10 * 60_000) {
-      const l = loadLedger();
-      const n = Object.values(l.issues).filter((x) => x.status === "done").length;
-      log("heartbeat", `alive; ${n} issues triaged; ${pendingIssues(new Set(Object.entries(l.issues).filter(([, v]) => v.status === "done").map(([k]) => k))).length} pending`);
+      const doneIds = doneIssueIds(loadLedger());
+      log("heartbeat", `alive; ${doneIds.size} issues triaged; ${pendingIssues(doneIds).length} pending`);
       writeJsonAtomic(join(RUNS, "heartbeat.json"), { at: nowIso(), pid: process.pid });
       lastBeat = Date.now();
     }
@@ -90,8 +96,9 @@ async function main() {
   morningReport();
 }
 
-import { pathToFileURL } from "node:url";
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main().catch((err) => {
-  log("system", `fatal: ${String(err?.stack ?? err).slice(0, 500)}`);
-  process.exit(1);
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch((err) => {
+    log("system", `fatal: ${String(err?.stack ?? err).slice(0, 500)}`);
+    process.exit(1);
+  });
+}

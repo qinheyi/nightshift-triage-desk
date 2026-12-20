@@ -3,7 +3,7 @@
 // Omega saves a checkpoint after every step to state/checkpoints/issue-NNN.json. If the process is
 // killed mid-issue, the next start resumes from the last saved step instead of starting over.
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, rmSync, writeFileSync, appendFileSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   AgentWorkflowRunner,
@@ -17,7 +17,7 @@ import {
   tool,
   toolStep
 } from "@future-agi/omega-core";
-import { ROOT, RUNS, STATE, log, nowIso, readJson, writeJsonAtomic } from "./util.mjs";
+import { RUNS, STATE, log, nowIso, readJson, writeJsonAtomic } from "./util.mjs";
 import { loadLedger, saveLedger } from "./ledger.mjs";
 import { SAMPLE, repoOverview } from "./repo.mjs";
 
@@ -69,7 +69,11 @@ function runTirionFix(issue, triage) {
   mkdirSync(join(RUNS, "tirion"), { recursive: true });
   writeFileSync(join(RUNS, "tirion", `issue-${issue.id}.json`), r.stdout ?? "");
   let outcome = "unknown";
-  try { outcome = JSON.parse(r.stdout).outcome?.status ?? "unknown"; } catch {}
+  try {
+    outcome = JSON.parse(r.stdout).outcome?.status ?? "unknown";
+  } catch {
+    outcome = "unparsed";
+  }
 
   const test = spawnSync("npm", ["test"], { cwd: wt, encoding: "utf8", timeout: 120_000 });
   const diff = git(["diff", "--stat"], wt).stdout.trim();

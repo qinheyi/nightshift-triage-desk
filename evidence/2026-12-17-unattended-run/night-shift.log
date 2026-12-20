@@ -1,0 +1,112 @@
+2026-12-17T00:51:01.303Z [system] night shift started; planned length 6.5 h
+2026-12-17T00:51:01.324Z [intake] new issue #1 arrived: Discount over 100% makes the total negative
+2026-12-17T00:51:01.334Z [triage-agent] issue #1: triaging "Discount over 100% makes the total negative"
+2026-12-17T00:51:01.344Z [omega] issue #1: checkpoint saved (superstep 0, phase after_superstep, next [triage])
+2026-12-17T00:51:03.856Z [omega] issue #1: checkpoint saved (superstep 1, phase after_superstep, next [fix])
+2026-12-17T00:51:03.859Z [fix-router] issue #1: handing to Tirion for a draft fix
+2026-12-17T00:52:10.207Z [tirion] issue #1: tests-pass; branch nightshift/fix-issue-1; files src/cart.js, test/cart.test.js; 66s
+2026-12-17T00:52:10.210Z [omega] issue #1: checkpoint saved (superstep 2, phase after_superstep, next [record])
+2026-12-17T00:52:10.212Z [recorder] issue #1 done: type=bug priority=high duplicateOf=none labels=bug,discount,cart
+2026-12-17T00:52:10.213Z [omega] issue #1: checkpoint saved (superstep 3, phase after_superstep, next [final])
+2026-12-17T00:52:10.215Z [omega] issue #1: checkpoint saved (superstep 4, phase after_superstep, next [])
+2026-12-17T00:52:10.216Z [omega] issue #1: checkpoint saved (superstep 4, phase finished, next [])
+2026-12-17T00:52:10.217Z [heartbeat] alive; 1 issues triaged; 0 pending
+2026-12-17T00:56:10.353Z [intake] new issue #2 arrived: Add support for gift cards
+2026-12-17T00:56:10.362Z [triage-agent] issue #2: triaging "Add support for gift cards"
+2026-12-17T00:56:10.366Z [omega] issue #2: checkpoint saved (superstep 0, phase after_superstep, next [triage])
+2026-12-17T00:56:12.765Z [omega] issue #2: checkpoint saved (superstep 1, phase after_superstep, next [fix])
+2026-12-17T00:56:12.768Z [fix-router] issue #2: no code change needed from Tirion (type=feature, simpleFix=false, duplicateOf=none)
+2026-12-17T00:56:12.768Z [omega] issue #2: checkpoint saved (superstep 2, phase after_superstep, next [record])
+2026-12-17T00:56:12.769Z [recorder] issue #2 done: type=feature priority=medium duplicateOf=none labels=gift-card,cart,api
+2026-12-17T00:56:12.770Z [omega] issue #2: checkpoint saved (superstep 3, phase after_superstep, next [final])
+2026-12-17T00:56:12.771Z [omega] issue #2: checkpoint saved (superstep 4, phase after_superstep, next [])
+2026-12-17T00:56:12.771Z [omega] issue #2: checkpoint saved (superstep 4, phase finished, next [])
+2026-12-17T01:02:13.033Z [heartbeat] alive; 2 issues triaged; 0 pending
+2026-12-17T01:25:14.879Z [intake] new issue #3 arrived: Typo in README: 'shopping-cart helper' should mention inventory
+2026-12-17T01:25:14.908Z [triage-agent] issue #3: triaging "Typo in README: 'shopping-cart helper' should mention inventory"
+2026-12-17T01:25:14.924Z [omega] issue #3: checkpoint saved (superstep 0, phase after_superstep, next [triage])
+2026-12-17T01:25:17.704Z [omega] issue #3: checkpoint saved (superstep 1, phase after_superstep, next [fix])
+2026-12-17T01:25:17.705Z [fix-router] issue #3: no code change needed from Tirion (type=docs, simpleFix=true, duplicateOf=none)
+2026-12-17T01:25:17.706Z [omega] issue #3: checkpoint saved (superstep 2, phase after_superstep, next [record])
+2026-12-17T01:25:17.710Z [recorder] issue #3 done: type=docs priority=low duplicateOf=none labels=documentation,typo
+2026-12-17T01:25:17.711Z [omega] issue #3: checkpoint saved (superstep 3, phase after_superstep, next [final])
+2026-12-17T01:25:17.712Z [omega] issue #3: checkpoint saved (superstep 4, phase after_superstep, next [])
+2026-12-17T01:25:17.712Z [omega] issue #3: checkpoint saved (superstep 4, phase finished, next [])
+2026-12-17T01:25:17.713Z [heartbeat] alive; 3 issues triaged; 0 pending
+2026-12-17T03:32:37.494Z [intake] new issue #4 arrived: How do I format a price in euros?
+2026-12-17T03:32:37.498Z [intake] new issue #5 arrived: Negative total when discount percentage is above 100
+2026-12-17T03:32:37.498Z [intake] new issue #6 arrived: reserve() allows stock to go negative
+2026-12-17T03:32:37.499Z [intake] new issue #7 arrived: Crash when items is undefined
+2026-12-17T03:32:37.524Z [triage-agent] issue #4: triaging "How do I format a price in euros?"
+2026-12-17T03:32:37.533Z [omega] issue #4: checkpoint saved (superstep 0, phase after_superstep, next [triage])
+2026-12-17T03:32:41.517Z [omega] issue #4: checkpoint saved (superstep 1, phase after_superstep, next [fix])
+2026-12-17T03:32:41.519Z [fix-router] issue #4: no code change needed from Tirion (type=question, simpleFix=false, duplicateOf=none)
+2026-12-17T03:32:41.520Z [omega] issue #4: checkpoint saved (superstep 2, phase after_superstep, next [record])
+2026-12-17T03:32:41.521Z [recorder] issue #4 done: type=question priority=low duplicateOf=none labels=formatPrice,currency
+2026-12-17T03:32:41.522Z [omega] issue #4: checkpoint saved (superstep 3, phase after_superstep, next [final])
+2026-12-17T03:32:41.523Z [omega] issue #4: checkpoint saved (superstep 4, phase after_superstep, next [])
+2026-12-17T03:32:41.523Z [omega] issue #4: checkpoint saved (superstep 4, phase finished, next [])
+2026-12-17T03:32:41.529Z [triage-agent] issue #5: triaging "Negative total when discount percentage is above 100"
+2026-12-17T03:32:41.530Z [omega] issue #5: checkpoint saved (superstep 0, phase after_superstep, next [triage])
+2026-12-17T03:32:43.139Z [omega] issue #5: checkpoint saved (superstep 1, phase after_superstep, next [fix])
+2026-12-17T03:32:43.140Z [fix-router] issue #5: no code change needed from Tirion (type=bug, simpleFix=false, duplicateOf=1)
+2026-12-17T03:32:43.141Z [omega] issue #5: checkpoint saved (superstep 2, phase after_superstep, next [record])
+2026-12-17T03:32:43.142Z [recorder] issue #5 done: type=bug priority=medium duplicateOf=1 labels=discount,duplicate
+2026-12-17T03:32:43.144Z [omega] issue #5: checkpoint saved (superstep 3, phase after_superstep, next [final])
+2026-12-17T03:32:43.145Z [omega] issue #5: checkpoint saved (superstep 4, phase after_superstep, next [])
+2026-12-17T03:32:43.145Z [omega] issue #5: checkpoint saved (superstep 4, phase finished, next [])
+2026-12-17T03:32:43.147Z [triage-agent] issue #6: triaging "reserve() allows stock to go negative"
+2026-12-17T03:32:43.148Z [omega] issue #6: checkpoint saved (superstep 0, phase after_superstep, next [triage])
+2026-12-17T03:32:47.397Z [omega] issue #6: checkpoint saved (superstep 1, phase after_superstep, next [fix])
+2026-12-17T03:32:47.398Z [fix-router] issue #6: handing to Tirion for a draft fix
+2026-12-17T03:34:05.625Z [tirion] issue #6: tests-pass; branch nightshift/fix-issue-6; files src/inventory.js, test/cart.test.js; 78s
+2026-12-17T03:34:05.629Z [omega] issue #6: checkpoint saved (superstep 2, phase after_superstep, next [record])
+2026-12-17T03:34:05.633Z [recorder] issue #6 done: type=bug priority=high duplicateOf=none labels=bug,inventory,validation
+2026-12-17T03:34:05.634Z [omega] issue #6: checkpoint saved (superstep 3, phase after_superstep, next [final])
+2026-12-17T03:34:05.635Z [omega] issue #6: checkpoint saved (superstep 4, phase after_superstep, next [])
+2026-12-17T03:34:05.639Z [omega] issue #6: checkpoint saved (superstep 4, phase finished, next [])
+2026-12-17T03:34:05.647Z [triage-agent] issue #7: triaging "Crash when items is undefined"
+2026-12-17T03:34:05.648Z [omega] issue #7: checkpoint saved (superstep 0, phase after_superstep, next [triage])
+2026-12-17T03:34:07.112Z [omega] issue #7: checkpoint saved (superstep 1, phase after_superstep, next [fix])
+2026-12-17T03:34:07.115Z [fix-router] issue #7: handing to Tirion for a draft fix
+2026-12-17T03:36:05.986Z [tirion] issue #7: tests-pass; branch nightshift/fix-issue-7; files src/cart.js, test/cart.test.js; 119s
+2026-12-17T03:36:05.992Z [omega] issue #7: checkpoint saved (superstep 2, phase after_superstep, next [record])
+2026-12-17T03:36:05.995Z [recorder] issue #7 done: type=bug priority=medium duplicateOf=none labels=bug,cart,subtotal
+2026-12-17T03:36:05.995Z [omega] issue #7: checkpoint saved (superstep 3, phase after_superstep, next [final])
+2026-12-17T03:36:05.996Z [omega] issue #7: checkpoint saved (superstep 4, phase after_superstep, next [])
+2026-12-17T03:36:05.997Z [omega] issue #7: checkpoint saved (superstep 4, phase finished, next [])
+2026-12-17T03:36:05.998Z [heartbeat] alive; 7 issues triaged; 0 pending
+2026-12-17T05:29:23.893Z [intake] new issue #8 arrived: Document the inventory functions
+2026-12-17T05:29:23.896Z [intake] new issue #9 arrived: formatPrice rounds badly for 1.005
+2026-12-17T05:29:23.897Z [intake] new issue #10 arrived: Feature request: bulk discount tiers
+2026-12-17T05:29:23.919Z [triage-agent] issue #8: triaging "Document the inventory functions"
+2026-12-17T05:29:23.927Z [omega] issue #8: checkpoint saved (superstep 0, phase after_superstep, next [triage])
+2026-12-17T05:29:27.219Z [omega] issue #8: checkpoint saved (superstep 1, phase after_superstep, next [fix])
+2026-12-17T05:29:27.221Z [fix-router] issue #8: no code change needed from Tirion (type=docs, simpleFix=true, duplicateOf=none)
+2026-12-17T05:29:27.222Z [omega] issue #8: checkpoint saved (superstep 2, phase after_superstep, next [record])
+2026-12-17T05:29:27.226Z [recorder] issue #8 done: type=docs priority=low duplicateOf=none labels=documentation,api
+2026-12-17T05:29:27.226Z [omega] issue #8: checkpoint saved (superstep 3, phase after_superstep, next [final])
+2026-12-17T05:29:27.227Z [omega] issue #8: checkpoint saved (superstep 4, phase after_superstep, next [])
+2026-12-17T05:29:27.228Z [omega] issue #8: checkpoint saved (superstep 4, phase finished, next [])
+2026-12-17T05:29:27.231Z [triage-agent] issue #9: triaging "formatPrice rounds badly for 1.005"
+2026-12-17T05:29:27.235Z [omega] issue #9: checkpoint saved (superstep 0, phase after_superstep, next [triage])
+2026-12-17T05:29:28.847Z [omega] issue #9: checkpoint saved (superstep 1, phase after_superstep, next [fix])
+2026-12-17T05:29:28.848Z [fix-router] issue #9: handing to Tirion for a draft fix
+2026-12-17T07:29:38.426Z [tirion] issue #9: tests-pass; branch nightshift/fix-issue-9; files src/cart.js, test/cart.test.js; 7210s
+2026-12-17T07:29:38.449Z [omega] issue #9: checkpoint saved (superstep 2, phase after_superstep, next [record])
+2026-12-17T07:29:38.454Z [recorder] issue #9 done: type=bug priority=medium duplicateOf=none labels=formatPrice,rounding,floating-point
+2026-12-17T07:29:38.456Z [omega] issue #9: checkpoint saved (superstep 3, phase after_superstep, next [final])
+2026-12-17T07:29:38.457Z [omega] issue #9: checkpoint saved (superstep 4, phase after_superstep, next [])
+2026-12-17T07:29:38.458Z [omega] issue #9: checkpoint saved (superstep 4, phase finished, next [])
+2026-12-17T07:29:38.472Z [triage-agent] issue #10: triaging "Feature request: bulk discount tiers"
+2026-12-17T07:29:38.475Z [omega] issue #10: checkpoint saved (superstep 0, phase after_superstep, next [triage])
+2026-12-17T07:33:39.821Z [omega] issue #10: checkpoint saved (superstep 1, phase after_superstep, next [fix])
+2026-12-17T07:33:39.822Z [fix-router] issue #10: no code change needed from Tirion (type=feature, simpleFix=false, duplicateOf=none)
+2026-12-17T07:33:39.823Z [omega] issue #10: checkpoint saved (superstep 2, phase after_superstep, next [record])
+2026-12-17T07:33:39.826Z [recorder] issue #10 done: type=feature priority=medium duplicateOf=none labels=enhancement,discounts
+2026-12-17T07:33:39.826Z [omega] issue #10: checkpoint saved (superstep 3, phase after_superstep, next [final])
+2026-12-17T07:33:39.827Z [omega] issue #10: checkpoint saved (superstep 4, phase after_superstep, next [])
+2026-12-17T07:33:39.827Z [omega] issue #10: checkpoint saved (superstep 4, phase finished, next [])
+2026-12-17T07:33:39.828Z [heartbeat] alive; 10 issues triaged; 0 pending
+2026-12-17T09:30:36.248Z [system] shift length reached; stopping
+2026-12-17T09:30:36.264Z [report] morning report written to runs/morning-report.md (10 issues triaged)

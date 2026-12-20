@@ -3,4 +3,5 @@ node_modules/
 state/
 runs/*
 !runs/.gitkeep
+inbox/incoming/
 sample-app/.git
