@@ -3,6 +3,19 @@
 // Omega saves a checkpoint after every step to state/checkpoints/issue-NNN.json. If the process is
 // killed mid-issue, the next start resumes from the last saved step instead of starting over.
 import { spawnSync } from "node:child_process";
+import { accessSync, constants } from "node:fs";
+import { delimiter, isAbsolute, join as joinPath } from "node:path";
+
+/** Resolve a command to an absolute path so it is not looked up through PATH at spawn time. */
+function resolveCommand(name) {
+  if (isAbsolute(name)) return name;
+  for (const dir of (process.env.PATH ?? "").split(delimiter)) {
+    if (!dir || !isAbsolute(dir)) continue;
+    const candidate = joinPath(dir, name);
+    try { accessSync(candidate, constants.X_OK); return candidate; } catch { /* try next dir */ }
+  }
+  return name;
+}
 import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
@@ -27,13 +40,15 @@ const cpPath = (id) => join(CHECKPOINTS, `issue-${String(id).padStart(3, "0")}.j
 
 function parseJsonLoose(text) {
   if (typeof text !== "string") return null;
-  const m = text.match(/\{[\s\S]*\}/);
-  if (!m) return null;
-  try { return JSON.parse(m[0]); } catch { return null; }
+  // Slice from the first "{" to the last "}" (linear time, no regex backtracking).
+  const start = text.indexOf("{");
+  const end = text.lastIndexOf("}");
+  if (start === -1 || end <= start) return null;
+  try { return JSON.parse(text.slice(start, end + 1)); } catch { return null; }
 }
 
 function git(args, cwd) {
-  return spawnSync("git", args, { cwd, encoding: "utf8" });
+  return spawnSync(resolveCommand("git"), args, { cwd, encoding: "utf8" });
 }
 
 /** Create the sample repository's git history once, so fixes can live on branches. */
@@ -63,7 +78,7 @@ function runTirionFix(issue, triage) {
   ].join("\n\n");
   const started = Date.now();
   const env = { ...process.env, MINIMAX_BASE_URL: process.env.MINIMAX_BASE_URL ?? "https://api.minimaxi.com/v1" };
-  const r = spawnSync("tirion", ["--prompt", prompt, "--access", "workspace", "--format", "result-json"], {
+  const r = spawnSync(resolveCommand("tirion"), ["--prompt", prompt, "--access", "workspace", "--format", "result-json"], {
     cwd: wt, env, encoding: "utf8", timeout: 15 * 60_000, maxBuffer: 64 * 1024 * 1024
   });
   mkdirSync(join(RUNS, "tirion"), { recursive: true });
@@ -75,7 +90,7 @@ function runTirionFix(issue, triage) {
     outcome = "unparsed";
   }
 
-  const test = spawnSync("npm", ["test"], { cwd: wt, encoding: "utf8", timeout: 120_000 });
+  const test = spawnSync(resolveCommand("npm"), ["test"], { cwd: wt, encoding: "utf8", timeout: 120_000 });
   const diff = git(["diff", "--stat"], wt).stdout.trim();
   git(["add", "-A"], wt);
   const changed = git(["diff", "--cached", "--name-only"], wt).stdout.trim().split("\n").filter(Boolean);
